@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AvtoIjara AT — Avtomobillarni Ijaraga Berishni Boshqarish Axborot Tizimi</title>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* LOGIN OYNASI */
+    .login-wrapper {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #090d16, #1e293b, #1d4ed8); padding: 1rem;
+    }
+    .login-box {
+      background: #fff; width: 100%; max-width: 440px; border-radius: 16px;
+      padding: 2rem; box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+    }
+    .login-header { text-align: center; margin-bottom: 1.5rem; }
+    .login-tag {
+      display: inline-block; background: #eff6ff; color: var(--accent);
+      font-weight: 800; padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.85rem; margin-bottom: 0.6rem;
+    }
+    .login-header h1 { font-size: 1.25rem; color: var(--primary); }
+    .login-header p { font-size: 0.84rem; color: var(--muted); margin-top: 0.3rem; }
+    .student-meta {
+      margin-top: 0.6rem; font-size: 0.8rem; background: #f8fafc; padding: 0.4rem;
+      border-radius: 8px; border: 1px solid var(--border); color: #334155; font-weight: 600;
+    }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; color: #334155; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.92rem; outline: none;
+    }
+    .form-group input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    .btn-primary {
+      width: 100%; padding: 0.75rem; background: var(--accent); color: #fff;
+      border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .quick-roles { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px dashed var(--border); }
+    .quick-roles p { font-size: 0.78rem; color: var(--muted); text-align: center; margin-bottom: 0.6rem; }
+    .role-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+    .role-pill {
+      padding: 0.5rem 0.3rem; border: 1px solid var(--border); background: #f8fafc; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; transition: 0.15s;
+    }
+    .role-pill:hover { background: #eff6ff; border-color: var(--accent); color: var(--accent); }
+    .error-msg { color: var(--danger); font-size: 0.83rem; text-align: center; margin-bottom: 0.8rem; display: none; }
+
+    /* ASOSIY PANEL */
+    .app-container { display: none; }
+    .topbar {
+      background: var(--primary); color: #fff; padding: 0.9rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand { font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .user-info { display: flex; align-items: center; gap: 0.8rem; }
+    .role-badge {
+      padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: rgba(255,255,255,0.16); color: #fff;
+    }
+    .btn-logout {
+      padding: 0.4rem 0.85rem; background: var(--danger); color: #fff;
+      border: none; border-radius: 7px; font-weight: 600; font-size: 0.83rem; cursor: pointer;
+    }
+    .main-wrap { max-width: 1180px; margin: 1.5rem auto; padding: 0 1rem; }
+
+    /* STATISTIKA */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-card {
+      background: #fff; padding: 1.2rem; border-radius: 12px; border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .stat-card span { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .stat-card h2 { font-size: 1.6rem; color: var(--primary); margin-top: 0.3rem; }
+
+    .panel {
+      background: #fff; border-radius: 12px; padding: 1.4rem; border: 1px solid var(--border);
+      margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .panel h3 { font-size: 1.08rem; color: var(--primary); margin-bottom: 1rem; border-left: 4px solid var(--accent); padding-left: 0.6rem; }
+    .form-inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    .form-inline input, .form-inline select {
+      padding: 0.58rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem;
+    }
+    .btn-action {
+      padding: 0.58rem 1rem; border: none; border-radius: 8px; font-weight: 700;
+      font-size: 0.86rem; cursor: pointer; color: #fff; background: var(--accent);
+    }
+    .btn-sm { padding: 0.32rem 0.65rem; font-size: 0.78rem; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; color: #fff; margin-right: 0.25rem; }
+    .bg-green { background: var(--success); }
+    .bg-red { background: var(--danger); }
+    .bg-blue { background: var(--accent); }
+
+    /* CAR CARDS */
+    .cars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .car-card { border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem; background: #f8fafc; }
+    .car-card h4 { font-size: 1.05rem; color: var(--primary); margin-bottom: 0.3rem; }
+    .car-price { font-size: 1.1rem; font-weight: 800; color: var(--accent); margin: 0.4rem 0; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; color: #334155; font-weight: 700; }
+    .badge { padding: 0.22rem 0.6rem; border-radius: 6px; font-size: 0.76rem; font-weight: 700; display: inline-block; }
+    .b-free { background: #dcfce7; color: #15803d; }
+    .b-busy { background: #fee2e2; color: #b91c1c; }
+    .b-wait { background: #fef3c7; color: #b45309; }
+    .hidden { display: none !important; }
+    footer { text-align: center; padding: 1.2rem; color: var(--muted); font-size: 0.83rem; }
+  </style>
+</head>
+<body>
+
+<!-- 1. KIRISH (LOGIN) OYNASI -->
+<div id="loginView" class="login-wrapper">
+  <div class="login-box">
+    <div class="login-header">
+      <span class="login-tag">🚗 AvtoIjara AT</span>
+      <h1>Avtomobillarni Ijaraga Berishni Boshqarish Axborot Tizimi</h1>
+      <p>Tizimga kirish uchun rol va parolni kiriting</p>
+      <div class="student-meta">Talaba: Shoyulova Sabina • Guruh: ATT-324</div>
+    </div>
+    <div id="loginError" class="error-msg">Login yoki parol noto‘g‘ri!</div>
+    <form onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Foydalanuvchi logini</label>
+        <input type="text" id="loginInput" placeholder="admin, menejer yoki mijoz" required />
+      </div>
+      <div class="form-group">
+        <label>Parol</label>
+        <input type="password" id="passInput" placeholder="••••••" required />
+      </div>
+      <button type="submit" class="btn-primary">Tizimga kirish →</button>
+    </form>
+
+    <div class="quick-roles">
+      <p>Tezkor kirish (Rolni tanlang):</p>
+      <div class="role-pills">
+        <div class="role-pill" onclick="fillLogin('admin')">🛡️ Admin</div>
+        <div class="role-pill" onclick="fillLogin('menejer')">📋 Menejer</div>
+        <div class="role-pill" onclick="fillLogin('mijoz')">🚘 Mijoz</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. ASOSIY TIZIM -->
+<div id="appView" class="app-container">
+  <header class="topbar">
+    <div class="brand">🚗 AvtoIjara AT <span style="font-weight:400; opacity:0.8; font-size:0.85rem;">| Shoyulova Sabina (ATT-324)</span></div>
+    <div class="user-info">
+      <span id="userFullName" style="font-size:0.9rem; font-weight:600;"></span>
+      <span id="userRoleBadge" class="role-badge"></span>
+      <button class="btn-logout" onclick="logout()">Chiqish</button>
+    </div>
+  </header>
+
+  <div class="main-wrap">
+    <!-- STATISTIKA -->
+    <div class="stats-grid">
+      <div class="stat-card"><span>Jami avtomobillar</span><h2 id="statCars">0</h2></div>
+      <div class="stat-card"><span>Bo‘sh avtomobillar</span><h2 id="statFreeCars" style="color:var(--success);">0</h2></div>
+      <div class="stat-card"><span>Faol ijara buyurtmalari</span><h2 id="statOrders" style="color:var(--accent);">0</h2></div>
+      <div class="stat-card"><span>Jami tushum (To‘langan)</span><h2 id="statRevenue" style="color:var(--warning);">0 so‘m</h2></div>
+    </div>
+
+    <!-- ADMINISTRATOR PANELI -->
+    <div id="role-admin" class="role-section hidden">
+      <div class="panel">
+        <h3>📊 Buyurtmalar, To‘lovlar va Moliyaviy Hisobot (Administrator)</h3>
+        <table>
+          <thead><tr><th>ID</th><th>Mijoz</th><th>Avtomobil</th><th>Muddat</th><th>Jami summa</th><th>To‘lov</th><th>Holat</th><th>Amal</th></tr></thead>
+          <tbody id="adminOrdersTable"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h3>👥 Tizim foydalanuvchilari</h3>
+        <table>
+          <thead><tr><th>ID</th><th>F.I.Sh.</th><th>Login</th><th>Rol</th><th>Holat</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Shoyulova Sabina</td><td><code>admin</code></td><td>Administrator</td><td><span class="badge b-free">Faol</span></td></tr>
+            <tr><td>2</td><td>Karimov Javohir</td><td><code>menejer</code></td><td>Ijara menejeri</td><td><span class="badge b-free">Faol</span></td></tr>
+            <tr><td>3</td><td>Toshmatov Bekzod</td><td><code>mijoz</code></td><td>Mijoz</td><td><span class="badge b-free">Faol</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MENEJER PANELI -->
+    <div id="role-menejer" class="role-section hidden">
+      <div class="panel">
+        <h3>➕ Yangi avtomobil qo‘shish</h3>
+        <div class="form-inline">
+          <input type="text" id="carModel" placeholder="Modeli (masalan: Chevrolet Malibu 2)" />
+          <input type="text" id="carNumber" placeholder="Davlat raqami (01 A 777 AA)" />
+          <input type="number" id="carYear" placeholder="Yili (2024)" />
+          <input type="number" id="carPrice" placeholder="Kunlik narxi (so'm)" />
+          <button class="btn-action" onclick="addCar()">Avtomobil qo‘shish</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>🚘 Avtopark ro‘yxati va holatini boshqarish</h3>
+        <table>
+          <thead><tr><th>Model</th><th>Davlat raqami</th><th>Yili</th><th>Kunlik narx</th><th>Holat</th><th>Amal</th></tr></thead>
+          <tbody id="managerCarsTable"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>🔑 Mijozga topshirish va qaytarib olish nazorati</h3>
+        <table>
+          <thead><tr><th>Mijoz</th><th>Avtomobil</th><th>Kunlar</th><th>Summa</th><th>Holat</th><th>Amal</th></tr></thead>
+          <tbody id="managerOrdersTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MIJOZ PANELI -->
+    <div id="role-mijoz" class="role-section hidden">
+      <div class="panel">
+        <h3>🚘 Mavjud avtomobillar ro‘yxati</h3>
+        <div id="clientCarsGrid" class="cars-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h3>📝 Ijaraga olish buyurtmasini rasmiylashtirish (Narx kalkulyatori)</h3>
+        <div class="form-inline">
+          <select id="rentCarSelect" onchange="calcPrice()"></select>
+          <input type="date" id="rentDate" value="2026-12-19" />
+          <input type="number" id="rentDays" value="2" min="1" max="30" placeholder="Kunlar soni" oninput="calcPrice()" />
+          <input type="text" id="totalPriceDisplay" readonly style="font-weight:700; color:var(--accent); background:#eff6ff;" />
+          <button class="btn-action" onclick="createOrder()">Buyurtma berish</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>💳 Mening buyurtmalarim va to‘lovlar</h3>
+        <table>
+          <thead><tr><th>Avtomobil</th><th>Boshlanish sanasi</th><th>Kun</th><th>Jami narx</th><th>To‘lov holati</th><th>Ijara holati</th><th>Amal</th></tr></thead>
+          <tbody id="clientOrdersTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      Avtomobillarni ijaraga berishni boshqarish axborot tizimi • Shoyulova Sabina (ATT-324) • 2026
+    </footer>
+  </div>
+</div>
+
+<script>
+  const defaultCars = [
+    { id: 1, model: "Chevrolet Cobalt", number: "75 A 123 BA", year: 2024, price: 350000, status: "Bo‘sh" },
+    { id: 2, model: "Chevrolet Gentra", number: "75 D 456 CA", year: 2023, price: 400000, status: "Bo‘sh" },
+    { id: 3, model: "Chevrolet Malibu 2", number: "75 Z 777 ZZ", year: 2025, price: 850000, status: "Ijarada" },
+    { id: 4, model: "BYD Song Plus", number: "75 E 555 EA", year: 2025, price: 950000, status: "Bo‘sh" }
+  ];
+
+  const defaultOrders = [
+    { id: 101, client: "Toshmatov Bekzod", carId: 3, carName: "Chevrolet Malibu 2 (75 Z 777 ZZ)", date: "2026-12-18", days: 3, total: 2550000, paid: true, status: "Topshirilgan" }
+  ];
+
+  let cars = JSON.parse(localStorage.getItem('avto_cars')) || defaultCars;
+  let orders = JSON.parse(localStorage.getItem('avto_orders')) || defaultOrders;
+  let currentUser = null;
+
+  const users = {
+    admin: { pass: "123", name: "Shoyulova Sabina", label: "🛡️ Administrator" },
+    menejer: { pass: "123", name: "Karimov Javohir", label: "📋 Menejer" },
+    mijoz: { pass: "123", name: "Toshmatov Bekzod", label: "🚘 Mijoz" }
+  };
+
+  function save() {
+    localStorage.setItem('avto_cars', JSON.stringify(cars));
+    localStorage.setItem('avto_orders', JSON.stringify(orders));
+  }
+
+  function fillLogin(role) {
+    document.getElementById('loginInput').value = role;
+    document.getElementById('passInput').value = "123";
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const u = document.getElementById('loginInput').value.trim().toLowerCase();
+    const p = document.getElementById('passInput').value.trim();
+    if (users[u] && users[u].pass === p) {
+      currentUser = users[u];
+      document.getElementById('loginError').style.display = 'none';
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('appView').style.display = 'block';
+      document.getElementById('userFullName').textContent = currentUser.name;
+      document.getElementById('userRoleBadge').textContent = currentUser.label;
+
+      document.querySelectorAll('.role-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('role-' + u).classList.remove('hidden');
+      renderAll();
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  }
+
+  function logout() {
+    currentUser = null;
+    document.getElementById('appView').style.display = 'none';
+    document.getElementById('loginView').style.display = 'flex';
+  }
+
+  function addCar() {
+    const model = document.getElementById('carModel').value.trim();
+    const number = document.getElementById('carNumber').value.trim();
+    const year = parseInt(document.getElementById('carYear').value);
+    const price = parseInt(document.getElementById('carPrice').value);
+    if (!model || !number || !year || !price) return alert("Barcha maydonlarni to‘ldiring!");
+    cars.push({ id: Date.now(), model, number, year, price, status: "Bo‘sh" });
+    save();
+    document.getElementById('carModel').value = '';
+    document.getElementById('carNumber').value = '';
+    document.getElementById('carYear').value = '';
+    document.getElementById('carPrice').value = '';
+    renderAll();
+    alert("Yangi avtomobil ro‘yxatga qo‘shildi!");
+  }
+
+  function deleteCar(id) {
+    cars = cars.filter(c => c.id !== id);
+    save();
+    renderAll();
+  }
+
+  function calcPrice() {
+    const carId = parseInt(document.getElementById('rentCarSelect').value);
+    const days = parseInt(document.getElementById('rentDays').value) || 1;
+    const car = cars.find(c => c.id === carId);
+    if (car) {
+      document.getElementById('totalPriceDisplay').value = (car.price * days).toLocaleString() + " so‘m";
+    }
+  }
+
+  function createOrder() {
+    const carId = parseInt(document.getElementById('rentCarSelect').value);
+    const date = document.getElementById('rentDate').value;
+    const days = parseInt(document.getElementById('rentDays').value);
+    const car = cars.find(c => c.id === carId);
+    if (!car) return alert("Bo‘sh avtomobil tanlang!");
+    if (car.status !== "Bo‘sh") return alert("Xatolik: Bu avtomobil allaqachon band qilingan!");
+
+    car.status = "Ijarada";
+    orders.push({
+      id: Math.floor(100 + Math.random() * 900),
+      client: currentUser.name,
+      carId: car.id,
+      carName: `${car.model} (${car.number})`,
+      date,
+      days,
+      total: car.price * days,
+      paid: false,
+      status: "Yangi buyurtma"
+    });
+    save();
+    renderAll();
+    alert("Ijara buyurtmasi rasmiylashtirildi! Endi to‘lovni amalga oshiring.");
+  }
+
+  function payOrder(orderId) {
+    const ord = orders.find(o => o.id === orderId);
+    if (ord) {
+      ord.paid = true;
+      save();
+      renderAll();
+      alert("To‘lov muvaffaqiyatli tasdiqlandi!");
+    }
+  }
+
+  function updateOrderStatus(orderId, newStatus) {
+    const ord = orders.find(o => o.id === orderId);
+    if (!ord) return;
+    ord.status = newStatus;
+    if (newStatus === "Qaytarildi") {
+      const car = cars.find(c => c.id === ord.carId);
+      if (car) car.status = "Bo‘sh";
+    }
+    save();
+    renderAll();
+  }
+
+  function renderAll() {
+    const freeCount = cars.filter(c => c.status === "Bo‘sh").length;
+    const revenue = orders.filter(o => o.paid).reduce((sum, o) => sum + o.total, 0);
+
+    document.getElementById('statCars').textContent = cars.length;
+    document.getElementById('statFreeCars').textContent = freeCount;
+    document.getElementById('statOrders').textContent = orders.length;
+    document.getElementById('statRevenue').textContent = revenue.toLocaleString() + " so‘m";
+
+    // Select
+    const freeCars = cars.filter(c => c.status === "Bo‘sh");
+    document.getElementById('rentCarSelect').innerHTML = freeCars.length
+      ? freeCars.map(c => `<option value="${c.id}">${c.model} — ${c.price.toLocaleString()} so‘m/kun</option>`).join('')
+      : `<option value="">Hozir bo‘sh avtomobil yo‘q</option>`;
+    calcPrice();
+
+    // Admin table
+    document.getElementById('adminOrdersTable').innerHTML = orders.map(o => `
+      <tr>
+        <td>#${o.id}</td><td>${o.client}</td><td><strong>${o.carName}</strong></td>
+        <td>${o.date} (${o.days} kun)</td><td>${o.total.toLocaleString()} so‘m</td>
+        <td><span class="badge ${o.paid ? 'b-free' : 'b-wait'}">${o.paid ? 'To‘langan' : 'To‘lanmagan'}</span></td>
+        <td><span class="badge ${o.status === 'Qaytarildi' ? 'b-free' : 'b-busy'}">${o.status}</span></td>
+        <td>
+          ${!o.paid ? `<button class="btn-sm bg-green" onclick="payOrder(${o.id})">To‘lovni tasdiqlash</button>` : ''}
+          ${o.status !== 'Qaytarildi' ? `<button class="btn-sm bg-blue" onclick="updateOrderStatus(${o.id}, 'Qaytarildi')">Yopish</button>` : ''}
+        </td>
+      </tr>
+    `).join('');
+
+    // Menejer tables
+    document.getElementById('managerCarsTable').innerHTML = cars.map(c => `
+      <tr>
+        <td><strong>${c.model}</strong></td><td>${c.number}</td><td>${c.year}</td>
+        <td>${c.price.toLocaleString()} so‘m</td>
+        <td><span class="badge ${c.status === 'Bo‘sh' ? 'b-free' : 'b-busy'}">${c.status}</span></td>
+        <td><button class="btn-sm bg-red" onclick="deleteCar(${c.id})">O‘chirish</button></td>
+      </tr>
+    `).join('');
+
+    document.getElementById('managerOrdersTable').innerHTML = orders.map(o => `
+      <tr>
+        <td>${o.client}</td><td><strong>${o.carName}</strong></td><td>${o.days} kun</td>
+        <td>${o.total.toLocaleString()} so‘m</td>
+        <td><span class="badge ${o.status === 'Qaytarildi' ? 'b-free' : 'b-wait'}">${o.status}</span></td>
+        <td>
+          ${o.status === 'Yangi buyurtma' ? `<button class="btn-sm bg-blue" onclick="updateOrderStatus(${o.id}, 'Topshirilgan')">Mijozga topshirish</button>` : ''}
+          ${o.status === 'Topshirilgan' ? `<button class="btn-sm bg-green" onclick="updateOrderStatus(${o.id}, 'Qaytarildi')">Qaytarib olish</button>` : ''}
+        </td>
+      </tr>
+    `).join('');
+
+    // Mijoz cards & orders
+    document.getElementById('clientCarsGrid').innerHTML = cars.map(c => `
+      <div class="car-card">
+        <h4>${c.model} (${c.year})</h4>
+        <p style="font-size:0.84rem; color:var(--muted);">Raqami: ${c.number}</p>
+        <div class="car-price">${c.price.toLocaleString()} so‘m / kun</div>
+        <span class="badge ${c.status === 'Bo‘sh' ? 'b-free' : 'b-busy'}">${c.status}</span>
+      </div>
+    `).join('');
+
+    document.getElementById('clientOrdersTable').innerHTML = orders.map(o => `
+      <tr>
+        <td><strong>${o.carName}</strong></td><td>${o.date}</td><td>${o.days} kun</td>
+        <td>${o.total.toLocaleString()} so‘m</td>
+        <td><span class="badge ${o.paid ? 'b-free' : 'b-wait'}">${o.paid ? 'To‘langan' : 'Kutilmoqda'}</span></td>
+        <td>${o.status}</td>
+        <td>${!o.paid ? `<button class="btn-sm bg-green" onclick="payOrder(${o.id})">To‘lov qilish</button>` : '✅'}</td>
+      </tr>
+    `).join('');
+  }
+</script>
+</body>
+</html>
